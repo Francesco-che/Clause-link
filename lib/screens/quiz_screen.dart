@@ -6,7 +6,7 @@ import '../theme/app_colors.dart';
 import 'result_screen.dart';
 
 /// Main interactive practice screen with live score, progress bar,
-/// immediate full-sentence feedback, and restart support.
+/// visual question elements, color-coded connector answers, and instant feedback.
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key});
 
@@ -117,48 +117,52 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Column(
-        children: [
-          // Top gradient AppBar with Restart button
-          _buildTopBar(context),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
+        ),
+        child: Column(
+          children: [
+            // Top gradient AppBar with Restart button
+            _buildTopBar(context),
 
-          // Main scrollable quiz body
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Progress counter, animated progress bar, and live score pill
-                      _buildProgressAndScoreSection(),
-                      const SizedBox(height: 16),
-
-                      // Exercise type badge + Question prompt card
-                      _buildQuestionCard(),
-                      const SizedBox(height: 16),
-
-                      // Multiple-choice answer cards
-                      ..._buildOptionCards(),
-
-                      // Immediate full-sentence feedback & grammar tip
-                      if (_hasAnswered) ...[
+            // Main scrollable quiz body
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Progress counter, animated progress bar, and live score pill
+                        _buildProgressAndScoreSection(),
                         const SizedBox(height: 16),
-                        _buildFeedbackCard(),
-                        const SizedBox(height: 20),
-                        _buildNextButton(),
+
+                        // Visual question card with type badge & blank/combination graphics
+                        _buildQuestionCard(),
+                        const SizedBox(height: 16),
+
+                        // Color-coded multiple-choice option cards
+                        ..._buildOptionCards(),
+
+                        // Immediate full-sentence feedback & grammar tip
+                        if (_hasAnswered) ...[
+                          const SizedBox(height: 16),
+                          _buildFeedbackCard(),
+                          const SizedBox(height: 20),
+                          _buildNextButton(),
+                        ],
+                        const SizedBox(height: 16),
                       ],
-                      const SizedBox(height: 16),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -168,6 +172,13 @@ class _QuizScreenState extends State<QuizScreen> {
       width: double.infinity,
       decoration: const BoxDecoration(
         gradient: AppColors.primaryGradient,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x223D96D6),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: SafeArea(
         bottom: false,
@@ -179,7 +190,10 @@ class _QuizScreenState extends State<QuizScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: Colors.white,
+                    ),
                     tooltip: 'Back to Home',
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -198,7 +212,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     onPressed: _handleRestart,
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.white,
-                      backgroundColor: Colors.white.withValues(alpha: 0.18),
+                      backgroundColor: Colors.white.withValues(alpha: 0.20),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 8,
@@ -231,36 +245,79 @@ class _QuizScreenState extends State<QuizScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.cardSurface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.borderLight),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x080F172A),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Question ${_currentIndex + 1} of ${_questions.length}',
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: AppColors.havelockBlue.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.quiz_rounded,
+                      size: 16,
+                      color: AppColors.havelockBlue,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Question ${_currentIndex + 1} of ${_questions.length}',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: AppColors.vistaBlue.withValues(alpha: 0.28),
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.vistaBlue.withValues(alpha: 0.45),
+                      AppColors.puertoRico.withValues(alpha: 0.28),
+                    ],
+                  ),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.vistaBlue),
                 ),
-                child: Text(
-                  'Score: $_score',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.stars_rounded,
+                      size: 17,
+                      color: AppColors.successText,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      'Score: $_score',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -275,7 +332,7 @@ class _QuizScreenState extends State<QuizScreen> {
               builder: (context, value, _) {
                 return LinearProgressIndicator(
                   value: value,
-                  minHeight: 8,
+                  minHeight: 9,
                   backgroundColor: AppColors.borderLight,
                   valueColor: const AlwaysStoppedAnimation<Color>(
                     AppColors.puertoRico,
@@ -289,17 +346,29 @@ class _QuizScreenState extends State<QuizScreen> {
     );
   }
 
+  Color _accentForExerciseType(ExerciseType type) {
+    switch (type) {
+      case ExerciseType.fillBlank:
+        return AppColors.havelockBlue;
+      case ExerciseType.sentenceCombination:
+        return AppColors.danube;
+      case ExerciseType.pronounOmission:
+        return AppColors.softViolet;
+    }
+  }
+
   Widget _buildQuestionCard() {
+    final Color typeAccent = _accentForExerciseType(_currentQuestion.type);
+
     return Container(
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.cardSurface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.borderLight),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: typeAccent.withValues(alpha: 0.30)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0A0F172A),
-            blurRadius: 16,
+            color: Color(0x0D0F172A),
+            blurRadius: 18,
             offset: Offset(0, 6),
           ),
         ],
@@ -307,79 +376,241 @@ class _QuizScreenState extends State<QuizScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildExerciseTypeBadge(_currentQuestion.type),
-          const SizedBox(height: 14),
-          if (_currentQuestion.type == ExerciseType.sentenceCombination &&
-              _currentQuestion.secondSentence != null) ...[
-            const Text(
-              'Combine these two sentences into one clear sentence:',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
+          // Colorful top accent bar
+          Container(
+            height: 6,
+            decoration: BoxDecoration(
+              color: typeAccent,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(22),
               ),
             ),
-            const SizedBox(height: 12),
-            _SentenceBox(
-              label: 'Sentence A',
-              sentence: _currentQuestion.prompt,
-              accentColor: AppColors.havelockBlue,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildExerciseTypeBadge(_currentQuestion.type),
+                const SizedBox(height: 16),
+                if (_currentQuestion.type == ExerciseType.sentenceCombination &&
+                    _currentQuestion.secondSentence != null)
+                  _buildCombinationPrompt()
+                else
+                  _buildBlankPrompt(),
+              ],
             ),
-            const SizedBox(height: 10),
-            _SentenceBox(
-              label: 'Sentence B',
-              sentence: _currentQuestion.secondSentence!,
-              accentColor: AppColors.danube,
-            ),
-          ] else ...[
-            Text(
-              _currentQuestion.type == ExerciseType.pronounOmission
-                  ? 'Choose the best option (check if the pronoun can be omitted):'
-                  : 'Select the correct relative pronoun:',
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              _currentQuestion.prompt,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-                height: 1.45,
-              ),
-            ),
-          ],
+          ),
         ],
       ),
+    );
+  }
+
+  /// Renders Sentence A + visual connector bridge + Sentence B.
+  Widget _buildCombinationPrompt() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Combine these two sentences into one clear sentence:',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        _SentenceBox(
+          label: 'Sentence A',
+          sentence: _currentQuestion.prompt,
+          accentColor: AppColors.havelockBlue,
+          tintColor: const Color(0xFFEAF4FC),
+          icon: Icons.looks_one_rounded,
+        ),
+        // Visual bridge linking Sentence A and Sentence B
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              const Expanded(child: Divider(color: AppColors.borderLight)),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.danube.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: AppColors.danube.withValues(alpha: 0.45),
+                  ),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.link_rounded,
+                      size: 16,
+                      color: AppColors.danube,
+                    ),
+                    SizedBox(width: 5),
+                    Text(
+                      'Connect Ideas',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.danube,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Expanded(child: Divider(color: AppColors.borderLight)),
+            ],
+          ),
+        ),
+        _SentenceBox(
+          label: 'Sentence B',
+          sentence: _currentQuestion.secondSentence!,
+          accentColor: AppColors.puertoRico,
+          tintColor: const Color(0xFFE8FAF7),
+          icon: Icons.looks_two_rounded,
+        ),
+      ],
+    );
+  }
+
+  /// Renders a fill-in-the-blank or pronoun-omission prompt with a visual slot pill.
+  Widget _buildBlankPrompt() {
+    final String prompt = _currentQuestion.prompt;
+    final List<String> parts = prompt.split('___');
+    final String instruction =
+        _currentQuestion.type == ExerciseType.pronounOmission
+            ? 'Choose the best option (check if the pronoun can be omitted):'
+            : 'Select the correct relative pronoun:';
+
+    final String correctOption =
+        _currentQuestion.options[_currentQuestion.correctIndex];
+    final ConnectorVisual correctVisual =
+        AppColors.connectorForOption(correctOption);
+
+    final String slotText = _hasAnswered
+        ? (correctVisual.key == 'omission' ? 'Ø (omitted)' : correctVisual.label)
+        : '  ?  ';
+    final Color slotColor =
+        _hasAnswered ? correctVisual.accentColor : AppColors.havelockBlue;
+    final Color slotBg =
+        _hasAnswered ? correctVisual.tintColor : const Color(0xFFEAF4FC);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          instruction,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.borderLight),
+          ),
+          child: parts.length == 2
+              ? Text.rich(
+                  TextSpan(
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                      height: 1.55,
+                    ),
+                    children: [
+                      TextSpan(text: parts[0]),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: slotBg,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: slotColor, width: 2),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (_hasAnswered) ...[
+                                Icon(
+                                  correctVisual.icon,
+                                  size: 16,
+                                  color: slotColor,
+                                ),
+                                const SizedBox(width: 5),
+                              ],
+                              Text(
+                                slotText,
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: slotColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      TextSpan(text: parts[1]),
+                    ],
+                  ),
+                )
+              : Text(
+                  prompt,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                    height: 1.45,
+                  ),
+                ),
+        ),
+      ],
     );
   }
 
   Widget _buildExerciseTypeBadge(ExerciseType type) {
     late final String label;
     late final IconData icon;
+    late final Color accentColor;
     late final Color backgroundColor;
-    late final Color borderColor;
 
     switch (type) {
       case ExerciseType.fillBlank:
         label = 'Relative Pronoun';
         icon = Icons.edit_note_rounded;
-        backgroundColor = AppColors.havelockBlue.withValues(alpha: 0.12);
-        borderColor = AppColors.havelockBlue.withValues(alpha: 0.4);
+        accentColor = AppColors.havelockBlue;
+        backgroundColor = const Color(0xFFEAF4FC);
       case ExerciseType.sentenceCombination:
         label = 'Sentence Combination';
         icon = Icons.link_rounded;
-        backgroundColor = AppColors.danube.withValues(alpha: 0.15);
-        borderColor = AppColors.danube.withValues(alpha: 0.5);
+        accentColor = AppColors.danube;
+        backgroundColor = const Color(0xFFEEF3FB);
       case ExerciseType.pronounOmission:
         label = 'Pronoun Omission';
-        icon = Icons.lightbulb_outline_rounded;
-        backgroundColor = AppColors.brandy.withValues(alpha: 0.35);
-        borderColor = AppColors.brandy;
+        icon = Icons.visibility_off_rounded;
+        accentColor = AppColors.softViolet;
+        backgroundColor = const Color(0xFFF2EFFE);
     }
 
     return Container(
@@ -387,12 +618,12 @@ class _QuizScreenState extends State<QuizScreen> {
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor),
+        border: Border.all(color: accentColor.withValues(alpha: 0.45)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 17, color: AppColors.textPrimary),
+          Icon(icon, size: 17, color: accentColor),
           const SizedBox(width: 6),
           Text(
             label,
@@ -407,25 +638,33 @@ class _QuizScreenState extends State<QuizScreen> {
     );
   }
 
+  /// Builds color-coded option cards so each connector (who, which, that, whose, where, Ø)
+  /// stands out visually.
   List<Widget> _buildOptionCards() {
     const List<String> optionLetters = ['A', 'B', 'C', 'D'];
     final List<Widget> widgets = [];
 
     for (int i = 0; i < _currentQuestion.options.length; i++) {
+      final String optionText = _currentQuestion.options[i];
+      final ConnectorVisual connectorVisual =
+          AppColors.connectorForOption(optionText);
       final bool isSelected = _selectedOptionIndex == i;
       final bool isCorrectOption = i == _currentQuestion.correctIndex;
 
       Color cardColor = AppColors.cardSurface;
-      Color borderColor = AppColors.borderLight;
-      Color badgeColor = AppColors.background;
-      Color badgeTextColor = AppColors.textPrimary;
+      Color borderColor = connectorVisual.accentColor.withValues(alpha: 0.40);
+      Color stripeColor = connectorVisual.accentColor;
+      Color badgeColor = connectorVisual.tintColor;
+      Color badgeTextColor = connectorVisual.accentColor;
       Widget? trailingIcon;
 
       if (_hasAnswered) {
         if (isCorrectOption) {
           cardColor = AppColors.successSurface;
           borderColor = AppColors.vistaBlue;
+          stripeColor = AppColors.mintEmerald;
           badgeColor = AppColors.vistaBlue;
+          badgeTextColor = AppColors.successText;
           trailingIcon = const Icon(
             Icons.check_circle_rounded,
             color: AppColors.successText,
@@ -433,12 +672,17 @@ class _QuizScreenState extends State<QuizScreen> {
         } else if (isSelected) {
           cardColor = AppColors.errorSurface;
           borderColor = AppColors.errorBorder;
+          stripeColor = AppColors.errorCoral;
           badgeColor = AppColors.errorCoral;
           badgeTextColor = Colors.white;
           trailingIcon = const Icon(
             Icons.cancel_rounded,
             color: AppColors.errorCoral,
           );
+        } else {
+          cardColor = AppColors.cardSurface.withValues(alpha: 0.72);
+          borderColor = AppColors.borderLight;
+          stripeColor = AppColors.borderLight;
         }
       }
 
@@ -452,55 +696,89 @@ class _QuizScreenState extends State<QuizScreen> {
               borderRadius: BorderRadius.circular(16),
               onTap: _hasAnswered ? null : () => _selectOption(i),
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: borderColor,
                     width: (isSelected || (_hasAnswered && isCorrectOption))
                         ? 2
-                        : 1,
+                        : 1.4,
                   ),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: badgeColor,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        optionLetters[i],
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: badgeTextColor,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Left connector color bar
+                      Container(
+                        width: 7,
+                        decoration: BoxDecoration(
+                          color: stripeColor,
+                          borderRadius: const BorderRadius.horizontal(
+                            left: Radius.circular(14),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        _currentQuestion.options[i],
-                        style: const TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                          height: 1.35,
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 13,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 32,
+                                height: 32,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: badgeColor,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  optionLetters[i],
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: badgeTextColor,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _currentQuestion.type ==
+                                        ExerciseType.sentenceCombination
+                                    ? _buildHighlightedSentenceOption(
+                                        optionText,
+                                        connectorVisual,
+                                      )
+                                    : Text(
+                                        optionText,
+                                        style: const TextStyle(
+                                          fontSize: 15.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.textPrimary,
+                                          height: 1.35,
+                                        ),
+                                      ),
+                              ),
+                              const SizedBox(width: 8),
+                              // Connector icon + label/category chip
+                              _ConnectorOptionChip(
+                                visual: connectorVisual,
+                                showCategoryOnly: _currentQuestion.type !=
+                                    ExerciseType.sentenceCombination,
+                              ),
+                              if (trailingIcon != null) ...[
+                                const SizedBox(width: 8),
+                                trailingIcon,
+                              ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    if (trailingIcon != null) ...[
-                      const SizedBox(width: 10),
-                      trailingIcon,
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -512,9 +790,59 @@ class _QuizScreenState extends State<QuizScreen> {
     return widgets;
   }
 
+  /// Highlights the relative connector word inside sentence-combination options.
+  Widget _buildHighlightedSentenceOption(
+    String sentence,
+    ConnectorVisual visual,
+  ) {
+    final RegExp pattern = RegExp(
+      r'\b(whose|who|which|where|that)\b',
+      caseSensitive: false,
+    );
+    final RegExpMatch? match = pattern.firstMatch(sentence);
+    if (match == null) {
+      return Text(
+        sentence,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+          height: 1.35,
+        ),
+      );
+    }
+
+    return Text.rich(
+      TextSpan(
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+          height: 1.35,
+        ),
+        children: [
+          TextSpan(text: sentence.substring(0, match.start)),
+          TextSpan(
+            text: sentence.substring(match.start, match.end),
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: visual.accentColor,
+              backgroundColor: visual.tintColor,
+            ),
+          ),
+          TextSpan(text: sentence.substring(match.end)),
+        ],
+      ),
+    );
+  }
+
   Widget _buildFeedbackCard() {
     final bool isCorrect =
         _selectedOptionIndex == _currentQuestion.correctIndex;
+    final String correctOption =
+        _currentQuestion.options[_currentQuestion.correctIndex];
+    final ConnectorVisual visual =
+        AppColors.connectorForOption(correctOption);
 
     final Color bgColor =
         isCorrect ? AppColors.successSurface : AppColors.errorSurface;
@@ -541,14 +869,17 @@ class _QuizScreenState extends State<QuizScreen> {
                 size: 24,
               ),
               const SizedBox(width: 8),
-              Text(
-                isCorrect ? 'Correct!' : 'Not quite right',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: headerColor,
+              Expanded(
+                child: Text(
+                  isCorrect ? 'Correct!' : 'Not quite right',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: headerColor,
+                  ),
                 ),
               ),
+              _ConnectorOptionChip(visual: visual, showCategoryOnly: false),
             ],
           ),
           const SizedBox(height: 12),
@@ -576,16 +907,16 @@ class _QuizScreenState extends State<QuizScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.78),
+              color: Colors.white.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.lightbulb_outline_rounded,
                   size: 19,
-                  color: AppColors.havelockBlue,
+                  color: visual.accentColor,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -616,7 +947,7 @@ class _QuizScreenState extends State<QuizScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppColors.havelockBlue.withValues(alpha: 0.28),
+            color: AppColors.havelockBlue.withValues(alpha: 0.30),
             blurRadius: 14,
             offset: const Offset(0, 6),
           ),
@@ -656,16 +987,62 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 }
 
+class _ConnectorOptionChip extends StatelessWidget {
+  const _ConnectorOptionChip({
+    required this.visual,
+    required this.showCategoryOnly,
+  });
+
+  final ConnectorVisual visual;
+  final bool showCategoryOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final String chipText =
+        showCategoryOnly ? visual.categoryHint : visual.label;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: visual.tintColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: visual.accentColor.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(visual.icon, size: 14, color: visual.accentColor),
+          const SizedBox(width: 4),
+          Text(
+            chipText,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              color: visual.accentColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _SentenceBox extends StatelessWidget {
   const _SentenceBox({
     required this.label,
     required this.sentence,
     required this.accentColor,
+    required this.tintColor,
+    required this.icon,
   });
 
   final String label;
   final String sentence;
   final Color accentColor;
+  final Color tintColor;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -673,32 +1050,39 @@ class _SentenceBox extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: tintColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border(
-          left: BorderSide(color: accentColor, width: 4),
-        ),
+        border: Border.all(color: accentColor.withValues(alpha: 0.35)),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: accentColor,
-              letterSpacing: 0.4,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            sentence,
-            style: const TextStyle(
-              fontSize: 16.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-              height: 1.4,
+          Icon(icon, color: accentColor, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: accentColor,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  sentence,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                    height: 1.4,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
